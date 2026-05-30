@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delvia Nabila — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #5a5a5a;
+    --ink-faint: #a0a0a0;
+    --paper: #fafaf8;
+    --paper-warm: #f4f3ef;
+    --accent: #3b3dc8;
+    --accent-soft: #eeeeff;
+    --line: #e4e4df;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  body { cursor: none; }
+  #cursor {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    opacity: 0.4;
+    transition: transform 0.4s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  a:hover ~ #cursor, button:hover ~ #cursor { transform: translate(-50%, -50%) scale(3); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 24px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(250,250,248,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  nav.scrolled { border-color: var(--line); }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 500; letter-spacing: 0.02em;
+    color: var(--ink); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-soft); text-decoration: none;
+    position: relative; padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    gap: 60px;
+  }
+  .hero-text { padding-right: 40px; }
+  .hero-eyebrow {
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 300; line-height: 1.02;
+    letter-spacing: -0.02em;
+    opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-name em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 16px; color: var(--ink-soft);
+    max-width: 440px; line-height: 1.8;
+    opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-cta {
+    margin-top: 48px; display: flex; gap: 20px; align-items: center;
+    opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    padding: 14px 36px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: none;
+    transition: background 0.2s, transform 0.2s;
+    cursor: none;
+  }
+  .btn-primary:hover { background: #2a2c9f; transform: translateY(-2px); }
+  .btn-ghost {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-soft); text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px; transition: color 0.2s, border-color 0.2s;
+    cursor: none;
+  }
+  .btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* HERO PHOTO */
+  .hero-photo-wrap {
+    position: relative;
+    opacity: 0; animation: fadeIn 1s 0.5s forwards;
+  }
+  .hero-photo-frame {
+    aspect-ratio: 3/4;
+    max-height: 580px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-photo-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: top center;
+    display: block;
+  }
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--paper-warm);
+    color: var(--ink-faint);
+  }
+  .photo-placeholder svg { width: 64px; opacity: 0.3; margin-bottom: 16px; }
+  .photo-placeholder p { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .photo-upload-hint {
+    position: absolute; bottom: -40px; left: 0;
+    font-size: 11px; color: var(--ink-faint); letter-spacing: 0.05em;
+  }
+  .hero-photo-deco {
+    position: absolute; top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    border: 1px solid var(--accent);
+    opacity: 0.2; z-index: -1;
+  }
+  .hero-photo-deco2 {
+    position: absolute; bottom: -16px; left: -16px;
+    width: 80px; height: 80px;
+    background: var(--accent-soft);
+    z-index: -1;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 0 60px;
+  }
+  .stat-item {
+    padding: 40px 0;
+    border-right: 1px solid var(--line);
+    padding-left: 40px;
+    opacity: 0; animation: fadeUp 0.6s forwards;
+  }
+  .stat-item:first-child { padding-left: 0; }
+  .stat-item:last-child { border-right: none; }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px; font-weight: 300;
+    line-height: 1; color: var(--accent);
+  }
+  .stat-label {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-faint); margin-top: 6px;
+  }
+
+  /* SECTIONS COMMON */
+  section { padding: 100px 60px; }
+  .section-label {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px; font-weight: 500;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300; line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 60px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  /* ABOUT */
+  #about { background: var(--paper); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; align-items: start; }
+  .about-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; font-style: italic;
+    line-height: 1.5; color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 28px; margin-bottom: 40px;
+  }
+  .about-body { font-size: 15px; color: var(--ink-soft); line-height: 1.9; }
+  .about-body p + p { margin-top: 20px; }
+  .about-details { margin-top: 48px; }
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .detail-row:first-child { border-top: 1px solid var(--line); }
+  .detail-key { color: var(--ink-faint); letter-spacing: 0.05em; font-size: 12px; text-transform: uppercase; }
+  .detail-val { color: var(--ink); font-weight: 400; }
+
+  /* SKILLS */
+  #skills { background: var(--paper-warm); }
+  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .skill-card {
+    background: var(--paper);
+    padding: 40px 36px;
+    border: 1px solid var(--line);
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .skill-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--accent);
+    transition: height 0.4s ease;
+  }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .skill-card:hover::before { height: 100%; }
+  .skill-icon {
+    font-size: 28px; margin-bottom: 20px; display: block;
+  }
+  .skill-cat {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .skill-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 500; margin-bottom: 16px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 11px; letter-spacing: 0.05em;
+    padding: 5px 12px; background: var(--accent-soft);
+    color: var(--accent); border-radius: 0;
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--paper); }
+  .projects-list { display: flex; flex-direction: column; gap: 0; }
+  .project-item {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    gap: 40px; align-items: start;
+    padding: 48px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .project-item:first-child { border-top: 1px solid var(--line); }
+  .project-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--ink-faint);
+    padding-top: 4px; font-style: italic;
+  }
+  .project-content {}
+  .project-tags-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .project-tag {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 3px 10px;
+  }
+  .project-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 400; line-height: 1.2;
+    margin-bottom: 12px; color: var(--ink);
+    transition: color 0.2s;
+  }
+  .project-item:hover .project-title { color: var(--accent); }
+  .project-desc { font-size: 14px; color: var(--ink-soft); line-height: 1.8; max-width: 520px; }
+  .project-stack { font-size: 11px; color: var(--ink-faint); margin-top: 14px; letter-spacing: 0.04em; }
+  .project-arrow {
+    font-size: 24px; color: var(--line);
+    transition: color 0.2s, transform 0.2s;
+    padding-top: 8px;
+  }
+  .project-item:hover .project-arrow { color: var(--accent); transform: translate(4px, -4px); }
+
+  /* EDUCATION */
+  #education { background: var(--paper-warm); }
+  .edu-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 56px 60px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: start;
+  }
+  .edu-uni {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .edu-jurusan { font-size: 15px; color: var(--ink-soft); margin-bottom: 24px; }
+  .edu-period {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .edu-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .edu-meta-item {}
+  .edu-meta-label {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); margin-bottom: 4px;
+  }
+  .edu-meta-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 400;
+  }
+  .edu-meta-val.gpa { color: var(--accent); }
+  .edu-focus { margin-top: 32px; }
+  .edu-focus-label {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); margin-bottom: 12px;
+  }
+  .edu-focus-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* CONTACT */
+  #contact {
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+  #contact .section-label { color: #8888ff; }
+  #contact .section-title { color: var(--paper); margin-bottom: 24px; }
+  .contact-sub { font-size: 15px; color: #888; max-width: 420px; margin: 0 auto 56px; line-height: 1.8; }
+  .contact-links { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .contact-link {
+    display: flex; flex-direction: column; gap: 6px;
+    text-decoration: none; color: var(--paper);
+    transition: color 0.2s;
+    cursor: none;
+  }
+  .contact-link:hover { color: #8888ff; }
+  .contact-link-label {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: #555; transition: color 0.2s;
+  }
+  .contact-link:hover .contact-link-label { color: #8888ff; }
+  .contact-link-val { font-size: 15px; font-weight: 400; }
+  .footer-note {
+    margin-top: 80px; padding-top: 32px;
+    border-top: 1px solid #2a2a2a;
+    font-size: 12px; color: #444; letter-spacing: 0.05em;
+  }
+
+  /* PHOTO UPLOAD */
+  .photo-upload-area {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+    padding: 40px;
+    border: 1.5px dashed var(--line);
+    background: var(--paper-warm);
+    cursor: pointer; transition: border-color 0.2s;
+    text-align: center; aspect-ratio: 3/4; max-height: 580px;
+  }
+  .photo-upload-area:hover { border-color: var(--accent); }
+  .photo-upload-area p { font-size: 13px; color: var(--ink-faint); }
+  .photo-upload-area span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 28px; }
+    #hero { grid-template-columns: 1fr; padding: 100px 28px 60px; }
+    .hero-text { padding-right: 0; order: 2; }
+    .hero-photo-wrap { order: 1; max-width: 300px; margin: 0 auto; }
+    .stats-row { grid-template-columns: 1fr 1fr; padding: 0 28px; }
+    section { padding: 72px 28px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .project-item { grid-template-columns: 40px 1fr; }
+    .project-arrow { display: none; }
+    .edu-card { grid-template-columns: 1fr; padding: 36px 28px; gap: 32px; }
+    .contact-links { gap: 28px; }
+    .nav-links { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Delvia Nabila</a>
+  <ul class="nav-links">
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#skills">Keahlian</a></li>
+    <li><a href="#projects">Proyek</a></li>
+    <li><a href="#education">Pendidikan</a></li>
+    <li><a href="#contact">Kontak</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Portfolio — 2025</p>
+    <h1 class="hero-name">
+      Delvia<br><em>Nabila</em><br>Aurelia
+    </h1>
+    <p class="hero-sub">
+      Mahasiswi Sistem Informasi semester 4 di UNESA. Suka ngulik hal-hal baru seputar web, data, dan desain — dan senang kalau hasil kerjanya bisa bermanfaat buat orang lain.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">Lihat Proyek</a>
+      <a href="#contact" class="btn-ghost">Hubungi Saya →</a>
+    </div>
+  </div>
+
+  <div class="hero-photo-wrap">
+    <div class="hero-photo-deco"></div>
+    <div class="hero-photo-deco2"></div>
+    <div class="hero-photo-frame" id="photoFrame">
+      <!-- Foto akan tampil di sini setelah diupload -->
+      <div class="photo-upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:48px;opacity:0.3">
+          <circle cx="32" cy="24" r="12" stroke="#3b3dc8" stroke-width="2"/>
+          <path d="M8 52c0-13.255 10.745-24 24-24s24 10.745 24 24" stroke="#3b3dc8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>Klik untuk upload foto</p>
+        <span>JPG / PNG</span>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+    </div>
+    <p class="photo-upload-hint">* Upload foto kamu di sini</p>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item reveal">
+    <div class="stat-number">3,68</div>
+    <div class="stat-label">Indeks Prestasi</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-number">6+</div>
+    <div class="stat-label">Proyek Selesai</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-number">10+</div>
+    <div class="stat-label">Tools & Teknologi</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-number">4</div>
+    <div class="stat-label">Semester Aktif</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">Tentang Saya</div>
+  <div class="about-grid">
+    <div>
+      <blockquote class="about-quote reveal">
+        "Saya percaya teknologi yang baik bukan yang paling rumit — tapi yang paling mudah dirasakan manfaatnya."
+      </blockquote>
+      <div class="about-details reveal reveal-delay-1">
+        <div class="detail-row">
+          <span class="detail-key">Nama</span>
+          <span class="detail-val">Delvia Nabila Aurelia Erwant</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Lahir</span>
+          <span class="detail-val">Lamongan, 10 Agustus 2005</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Lokasi</span>
+          <span class="detail-val">Sedati, Sidoarjo, Jawa Timur</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Universitas</span>
+          <span class="detail-val">UNESA — Sistem Informasi</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">GitHub</span>
+          <span class="detail-val">github.com/Delvia246</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Email</span>
+          <span class="detail-val">aureliabila10@gmail.com</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-body reveal reveal-delay-2">
+      <p>
+        Halo, saya Delvia! Mahasiswi Sistem Informasi semester 4 di UNESA yang suka sekali dengan dunia teknologi — terutama web development dan data. Awalnya saya belajar coding karena penasaran, tapi makin ke sini makin sadar kalau teknologi itu seru banget kalau dipakai untuk menyelesaikan masalah nyata di sekitar kita.
+      </p>
+      <p>
+        Selama kuliah saya sudah cukup banyak mengerjakan proyek — mulai dari redesign tampilan aplikasi, bikin website volunteer, sampai bantu UMKM lokal biar bisa go digital. Setiap proyek selalu ada hal baru yang saya pelajari, dan justru itu yang bikin saya makin semangat.
+      </p>
+      <p>
+        Sekarang saya lagi tertarik banget untuk lebih jauh belajar pengembangan aplikasi, khususnya di ekosistem Apple. Saya yakin Apple Developer Academy bisa jadi tempat yang tepat untuk saya berkembang, memperluas relasi, dan menciptakan sesuatu yang benar-benar berguna.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Keahlian</div>
+  <h2 class="section-title reveal">Apa yang saya <em>pelajari</em></h2>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <span class="skill-icon">⌨️</span>
+      <div class="skill-cat">Bahasa Pemrograman</div>
+      <div class="skill-name">Development</div>
+      <div class="skill-tags">
+        <span class="tag">HTML</span>
+        <span class="tag">CSS</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Python</span>
+        <span class="tag">PHP</span>
+        <span class="tag">SQL</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">🛠</span>
+      <div class="skill-cat">Tools & Platform</div>
+      <div class="skill-name">Teknologi</div>
+      <div class="skill-tags">
+        <span class="tag">VS Code</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">Power BI</span>
+        <span class="tag">Google Colab</span>
+        <span class="tag">Streamlit</span>
+        <span class="tag">Odoo</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">🎨</span>
+      <div class="skill-cat">Desain & Kreatif</div>
+      <div class="skill-name">Design</div>
+      <div class="skill-tags">
+        <span class="tag">Figma</span>
+        <span class="tag">Canva</span>
+        <span class="tag">UI/UX</span>
+        <span class="tag">Prototyping</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">📊</span>
+      <div class="skill-cat">Analisis & Visualisasi</div>
+      <div class="skill-name">Data</div>
+      <div class="skill-tags">
+        <span class="tag">Big Data</span>
+        <span class="tag">Dashboard</span>
+        <span class="tag">Power BI</span>
+        <span class="tag">Pandas</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">💼</span>
+      <div class="skill-cat">Sistem Informasi</div>
+      <div class="skill-name">Business</div>
+      <div class="skill-tags">
+        <span class="tag">ERP / Odoo</span>
+        <span class="tag">Digitalisasi UMKM</span>
+        <span class="tag">Sistem Pembayaran</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-3">
+      <span class="skill-icon">🤝</span>
+      <div class="skill-cat">Soft Skills</div>
+      <div class="skill-name">Interpersonal</div>
+      <div class="skill-tags">
+        <span class="tag">Problem Solving</span>
+        <span class="tag">Teamwork</span>
+        <span class="tag">Fast Learner</span>
+        <span class="tag">Komunikasi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Proyek</div>
+  <h2 class="section-title reveal">Proyek yang pernah saya <em>kerjakan</em></h2>
+  <div class="projects-list">
+
+    <div class="project-item reveal">
+      <div class="project-num">01</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">UI/UX</span>
+          <span class="project-tag">Figma</span>
+        </div>
+        <h3 class="project-title">Redesign Teman Bumil</h3>
+        <p class="project-desc">
+          Ini salah satu proyek desain yang cukup berkesan buat saya. Saya menganalisis pengalaman pengguna aplikasi Teman Bumil, mencari tahu bagian mana yang bikin pengguna bingung atau kurang nyaman, lalu merancang ulang tampilannya di Figma. Tujuannya sederhana — biar lebih enak dipakai.
+        </p>
+        <p class="project-stack">Figma · User Research · Prototyping · UCD</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-num">02</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">Web Dev</span>
+          <span class="project-tag">Full Stack</span>
+        </div>
+        <h3 class="project-title">Relawan Kita</h3>
+        <p class="project-desc">
+          Proyek web yang saya bangun dari nol. Idenya sederhana — bikin platform yang bisa menghubungkan orang-orang yang mau jadi relawan dengan kegiatan sosial di sekitar mereka. Ada fitur pencarian kegiatan dan pendaftaran peserta yang bisa langsung dipakai.
+        </p>
+        <p class="project-stack">HTML · CSS · JavaScript · PHP · MySQL</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-num">03</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">Web Dev</span>
+          <span class="project-tag">E-Commerce</span>
+        </div>
+        <h3 class="project-title">Sistem Event & Pembayaran</h3>
+        <p class="project-desc">
+          Website untuk manajemen acara lengkap dengan sistem tiket dan pembayaran. Pengunjung bisa pilih tiket, bayar, dan dapat konfirmasi — semuanya dalam satu alur yang saya kerjakan sendiri dari awal sampai akhir.
+        </p>
+        <p class="project-stack">HTML · CSS · JavaScript · PHP · MySQL</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-num">04</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">Community</span>
+          <span class="project-tag">Digitalisasi</span>
+        </div>
+        <h3 class="project-title">Digitalisasi UMKM Lokal</h3>
+        <p class="project-desc">
+          Saya ikut bantu beberapa UMKM lokal buat mulai masuk ke dunia digital — dari desain logo dan konten promosi, sampai setup pembayaran digital. Dari proyek ini saya belajar bahwa teknologi baru benar-benar terasa dampaknya kalau ketemu dengan kebutuhan yang nyata.
+        </p>
+        <p class="project-stack">Figma · Canva · Payment Gateway · Social Media</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-num">05</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">Data Analytics</span>
+          <span class="project-tag">Python</span>
+        </div>
+        <h3 class="project-title">Dashboard Big Data</h3>
+        <p class="project-desc">
+          Saya mengolah dataset yang cukup besar pakai Google Colab dan Python, terus hasilnya saya tampilin dalam bentuk dashboard interaktif pakai Streamlit. Yang bikin saya suka proyek ini — ngeliat data mentah berubah jadi visual yang bisa langsung dibaca dan dipahami orang lain.
+        </p>
+        <p class="project-stack">Python · Pandas · Google Colab · Streamlit · Matplotlib</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-num">06</div>
+      <div class="project-content">
+        <div class="project-tags-row">
+          <span class="project-tag">ERP</span>
+          <span class="project-tag">Business System</span>
+        </div>
+        <h3 class="project-title">Implementasi ERP Odoo</h3>
+        <p class="project-desc">
+          Belajar dan langsung praktik implementasi sistem ERP menggunakan Odoo. Saya konfigurasi modulnya, sesuaikan alur kerjanya, dan uji coba berdasarkan studi kasus yang diberikan. Lumayan challenging, tapi dari sini saya jadi paham gimana sistem bisnis terintegrasi itu bekerja.
+        </p>
+        <p class="project-stack">Odoo · ERP · Business Process · System Configuration</p>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Pendidikan</div>
+  <h2 class="section-title reveal">Latar belakang <em>pendidikan</em></h2>
+  <div class="edu-card reveal">
+    <div>
+      <h3 class="edu-uni">Universitas Negeri Surabaya</h3>
+      <p class="edu-jurusan">S1 Sistem Informasi — Fakultas Teknik</p>
+      <p class="edu-period">2023 – Sekarang · Aktif</p>
+      <div class="edu-focus">
+        <div class="edu-focus-label">Fokus Studi</div>
+        <div class="edu-focus-tags">
+          <span class="tag">Pengembangan Web</span>
+          <span class="tag">Analisis Data</span>
+          <span class="tag">Sistem Informasi Bisnis</span>
+          <span class="tag">UI/UX</span>
+        </div>
+      </div>
+    </div>
+    <div class="edu-meta">
+      <div class="edu-meta-item">
+        <div class="edu-meta-label">IPK</div>
+        <div class="edu-meta-val gpa">3,68</div>
+      </div>
+      <div class="edu-meta-item">
+        <div class="edu-meta-label">Semester</div>
+        <div class="edu-meta-val">4</div>
+      </div>
+      <div class="edu-meta-item">
+        <div class="edu-meta-label">Organisasi</div>
+        <div class="edu-meta-val" style="font-size:18px;font-family:'DM Sans'">HIMA UNESA</div>
+      </div>
+      <div class="edu-meta-item">
+        <div class="edu-meta-label">Status</div>
+        <div class="edu-meta-val" style="font-size:18px;font-family:'DM Sans';color:#22a86e">Aktif ✓</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Kontak</div>
+  <h2 class="section-title">Mari <em style="color:#8888ff">terhubung</em></h2>
+  <p class="contact-sub">
+    Kalau kamu ingin berkolaborasi, diskusi soal proyek, atau sekadar ngobrol soal teknologi — jangan sungkan buat reach out ya!
+  </p>
+  <div class="contact-links">
+    <a href="mailto:aureliabila10@gmail.com" class="contact-link">
+      <span class="contact-link-label">Email</span>
+      <span class="contact-link-val">aureliabila10@gmail.com</span>
+    </a>
+    <a href="https://wa.me/6285649268082" class="contact-link">
+      <span class="contact-link-label">WhatsApp</span>
+      <span class="contact-link-val">+62 856 4926 8082</span>
+    </a>
+    <a href="https://github.com/Delvia246" target="_blank" class="contact-link">
+      <span class="contact-link-label">GitHub</span>
+      <span class="contact-link-val">github.com/Delvia246</span>
+    </a>
+    <a href="mailto:aureliabila10@gmail.com" class="contact-link">
+      <span class="contact-link-label">Lokasi</span>
+      <span class="contact-link-val">Sidoarjo, Jawa Timur</span>
+    </a>
+  </div>
+  <div class="footer-note">
+    © 2025 Delvia Nabila Aurelia Erwant — Dibuat dengan sepenuh hati
+  </div>
+</section>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, button, .project-item, .skill-card, .photo-upload-area').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursorRing.style.opacity = '0.15'; });
+    el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursorRing.style.opacity = '0.4'; });
+  });
+
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Photo upload
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const frame = document.getElementById('photoFrame');
+      frame.innerHTML = `<img src="${ev.target.result}" alt="Foto Delvia Nabila" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block;">`;
+      document.querySelector('.photo-upload-hint').textContent = '✓ Foto berhasil ditambahkan';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Stats counter animation
+  const statNums = document.querySelectorAll('.stat-number');
+  const statObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.closest('.stat-item').style.opacity = '1';
+        e.target.closest('.stat-item').style.transform = 'none';
+      }
+    });
+  }, { threshold: 0.3 });
+  statNums.forEach(n => statObserver.observe(n));
+</script>
+</body>
+</html>
